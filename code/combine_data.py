@@ -1,6 +1,6 @@
 import pandas as pd
 import geopandas as gpd
-from libpysal.weights.contiguity import Queen
+from libpysal.weights import Queen
 from glob import glob
 import requests
 import os
@@ -107,32 +107,30 @@ print("CSO & Tailte Éireann data merged.")
 important_data["Area"], important_data["Perimeter"] = important_data.area/(1000.**2.), important_data.length/(1000.)
 print("Area and perimeter data added.")
 
-# Finding all neighbours
-weights = Queen.from_dataframe(important_data, ids="GUID", use_index=False)
+# Finding all neighbours and manually connecting disconnected regions
+weights = Queen.from_dataframe(important_data, ids="GUID", use_index=False, silence_warnings=True)
 neighbour_dict = weights.neighbors
-important_data["Neighbours"] = [set(neighbour_dict[GUID]) for GUID in important_data.GUID.values]
+for (island_name, mainland_GUIDs) in [
+    ("DOOEGA", ["2ae19629-196e-13a3-e055-000000000001"]),
+    ("CLARE ISLAND", ["2ae19629-18e7-13a3-e055-000000000001"]),
+    ("BEAR", ["2ae19629-1f7c-13a3-e055-000000000001", "2ae19629-219c-13a3-e055-000000000001"]),
+    ("ARAN", ["2ae19629-20a2-13a3-e055-000000000001"]),
+    ("VALENCIA", ["2ae19629-2297-13a3-e055-000000000001"]),
+    ("GORUMNA", ["2ae19629-236d-13a3-e055-000000000001"]),
+    ("INISHBOFIN", ["2ae19629-20f4-13a3-e055-000000000001"]),
+    ("INISHMORE", ["2ae19629-1fc0-13a3-e055-000000000001", "2ae19629-23a5-13a3-e055-000000000001"])
+]:
+    island_GUID = important_data[important_data.Name==island_name].GUID.values[0]
+    neighbour_dict[island_GUID] += mainland_GUIDs
+    for mainland_GUID in mainland_GUIDs:
+        neighbour_dict[mainland_GUID].append(island_GUID)
+neighbour_dict = {GUID: sorted(neighbours) for GUID, neighbours in neighbour_dict.items()}
+important_data["Neighbours"] = important_data.GUID.map(neighbour_dict)
 del weights, neighbour_dict
-print("Neighbours added.")
+print("Neighbours data added.")
 
-# Manually adding neighbours to neighbourless EDs
-important_data.loc[important_data.Name=="DOOEGA", "Neighbours"].values[0].add("2ae19629-196e-13a3-e055-000000000001")
-important_data.loc[important_data.GUID=="2ae19629-196e-13a3-e055-000000000001", "Neighbours"].values[0].add(important_data[important_data.Name=="DOOEGA"].GUID.values[0])
-important_data.loc[important_data.Name=="CLARE ISLAND", "Neighbours"] = {"2ae19629-18e7-13a3-e055-000000000001"}
-important_data.loc[important_data.GUID=="2ae19629-18e7-13a3-e055-000000000001", "Neighbours"].values[0].add(important_data[important_data.Name=="CLARE ISLAND"].GUID.values[0])
-important_data.loc[important_data.Name=="BEAR", "Neighbours"] = [{"2ae19629-1f7c-13a3-e055-000000000001", "2ae19629-219c-13a3-e055-000000000001"}]
-important_data.loc[important_data.GUID=="2ae19629-1f7c-13a3-e055-000000000001", "Neighbours"].values[0].add(important_data[important_data.Name=="BEAR"].GUID.values[0])
-important_data.loc[important_data.GUID=="2ae19629-219c-13a3-e055-000000000001", "Neighbours"].values[0].add(important_data[important_data.Name=="BEAR"].GUID.values[0])
-important_data.loc[important_data.Name=="ARAN", "Neighbours"] = {"2ae19629-20a2-13a3-e055-000000000001"}
-important_data.loc[important_data.GUID=="2ae19629-20a2-13a3-e055-000000000001", "Neighbours"].values[0].add(important_data[important_data.Name=="ARAN"].GUID.values[0])
-important_data.loc[important_data.Name=="VALENCIA", "Neighbours"] = {"2ae19629-2297-13a3-e055-000000000001"}
-important_data.loc[important_data.GUID=="2ae19629-2297-13a3-e055-000000000001", "Neighbours"].values[0].add(important_data[important_data.Name=="VALENCIA"].GUID.values[0])
-important_data.loc[important_data.Name=="GORUMNA", "Neighbours"] = {"2ae19629-236d-13a3-e055-000000000001"}
-important_data.loc[important_data.GUID=="2ae19629-236d-13a3-e055-000000000001", "Neighbours"].values[0].add(important_data[important_data.Name=="GORUMNA"].GUID.values[0])
-important_data.loc[important_data.Name=="INISHBOFIN", "Neighbours"] = {"2ae19629-20f4-13a3-e055-000000000001"}
-important_data.loc[important_data.GUID=="2ae19629-20f4-13a3-e055-000000000001", "Neighbours"].values[0].add(important_data[important_data.Name=="INISHBOFIN"].GUID.values[0])
-important_data.loc[important_data.Name=="INISHMORE", "Neighbours"] = [{"2ae19629-1fc0-13a3-e055-000000000001", "2ae19629-23a5-13a3-e055-000000000001"}]
-important_data.loc[important_data.GUID=="2ae19629-1fc0-13a3-e055-000000000001", "Neighbours"].values[0].add(important_data[important_data.Name=="INISHMORE"].GUID.values[0])
-important_data.loc[important_data.GUID=="2ae19629-23a5-13a3-e055-000000000001", "Neighbours"].values[0].add(important_data[important_data.Name=="INISHMORE"].GUID.values[0])
+# TODO get border lengths between neighbours, save as {GUID: length} dict for each ED
+# then maybe don't bother saving neighbours column and just extract neighbours from keys?
 
 # Getting "actual" county names
 important_data["County"] = important_data["Administrative Region"]
@@ -1316,7 +1314,6 @@ important_data.loc[(important_data["Administrative Region"].isin(["NORTH TIPPERA
 important_data.loc[(important_data["Administrative Region"]=="WEXFORD") & (important_data.Constituency!="WICKLOW-WEXFORD"), "Constituency"] = "WEXFORD"
 important_data.loc[(important_data["Administrative Region"]=="WICKLOW") & (important_data.Constituency!="WICKLOW-WEXFORD"), "Constituency"] = "WICKLOW"
 print("Complement constituency data added.")
-
 # Saving to .csv
-important_data.to_csv(os.path.join(data_dir, "ED_data.csv"), columns=["GUID", "Name", "County", "Administrative Region", "Constituency", "LEA", "Population", "Area", "Perimeter", "Neighbours"], index=False)
+important_data.to_csv(os.path.join(data_dir, "ED_data.csv"), columns=["GUID", "Name", "County", "Administrative Region", "Constituency", "LEA", "Population", "Area", "Perimeter", "Neighbours"], index=False, lineterminator="\n")
 print("Data saved to ED_data.csv.")
