@@ -17,6 +17,12 @@ or by creating a Singularity :maketarget:`container`
 
 .. include:: /snippets/container.rst
 
+An ``x86_64``-compatible container can also be `downloaded <https://github.com/tpsa-clg/cothrom/releases/download/v0.1.0/sif.tar.gz>`_ from the repository's `release assets <https://github.com/tpsa-clg/cothrom/releases/tag/v0.1.0>`_, and unzipped in the ``cothrom`` root directory
+
+.. prompt:: bash
+
+    tar -xzvf sif.tar.gz
+
 :maketarget:`C++ <cpp>` executables are compiled using CMake
 
 .. include:: /snippets/cpp.rst
@@ -25,7 +31,13 @@ or by creating a Singularity :maketarget:`container`
 Preliminary Data
 ----------------
 
-The :script:`combine_data.py` script re-organises publicly available electoral division population and geographical data into a CSV file for the constituency optimisation stage.
+The ``.csv`` file for the optimisation algorithm and the ``.geojson`` files for plotting configurations can be `downloaded <https://github.com/tpsa-clg/cothrom/releases/download/v0.1.0/data.tar.gz>`_ directly from the repository's `release assets <https://github.com/tpsa-clg/cothrom/releases/tag/v0.1.0>`_, and unzipped in the ``cothrom`` root directory
+
+.. prompt:: bash
+
+    tar -xzvf data.tar.gz
+
+Alternatively, the :script:`combine_data.py` script re-organises publicly available electoral division population and geographical data into a CSV file for the constituency optimisation stage.
 
 .. include:: /snippets/combine_data.rst
 
