@@ -27,7 +27,7 @@ full_df = pd.read_csv(
     converters={"Neighbours": eval})
 area_df = full_df[full_df[area_type].isin(area_list)].reset_index(drop=True)
 intersect = set(area_df.GUID.values)
-area_df.loc[:, "Neighbours"] = np.array([neighbours & intersect for neighbours in area_df.Neighbours.values],
+area_df.loc[:, "Neighbours"] = np.array([set(neighbours) & intersect for neighbours in area_df.Neighbours.values],
                                         dtype=object)
 area_df.loc[:, "Neighbours"] = np.array(
     [area_df.index[area_df["GUID"].isin(neighbours)].tolist() for neighbours in area_df.Neighbours.values],
