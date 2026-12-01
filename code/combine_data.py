@@ -114,24 +114,20 @@ important_data["Neighbours"] = important_data.GUID.map(neighbour_dict)
 del weights, neighbour_dict
 
 # Manually adding neighbours to neighbourless EDs
-important_data.loc[important_data.Name=="DOOEGA", "Neighbours"].values[0].append("2ae19629-196e-13a3-e055-000000000001")
-important_data.loc[important_data.GUID=="2ae19629-196e-13a3-e055-000000000001", "Neighbours"].values[0].append(important_data[important_data.Name=="DOOEGA"].GUID.values[0])
-important_data.loc[important_data.Name=="CLARE ISLAND", "Neighbours"].values[0].append("2ae19629-18e7-13a3-e055-000000000001")
-important_data.loc[important_data.GUID=="2ae19629-18e7-13a3-e055-000000000001", "Neighbours"].values[0].append(important_data[important_data.Name=="CLARE ISLAND"].GUID.values[0])
-important_data.loc[important_data.Name=="BEAR", "Neighbours"].values[0].extend(["2ae19629-1f7c-13a3-e055-000000000001", "2ae19629-219c-13a3-e055-000000000001"])
-important_data.loc[important_data.GUID=="2ae19629-1f7c-13a3-e055-000000000001", "Neighbours"].values[0].append(important_data[important_data.Name=="BEAR"].GUID.values[0])
-important_data.loc[important_data.GUID=="2ae19629-219c-13a3-e055-000000000001", "Neighbours"].values[0].append(important_data[important_data.Name=="BEAR"].GUID.values[0])
-important_data.loc[important_data.Name=="ARAN", "Neighbours"].values[0].append("2ae19629-20a2-13a3-e055-000000000001")
-important_data.loc[important_data.GUID=="2ae19629-20a2-13a3-e055-000000000001", "Neighbours"].values[0].append(important_data[important_data.Name=="ARAN"].GUID.values[0])
-important_data.loc[important_data.Name=="VALENCIA", "Neighbours"].values[0].append("2ae19629-2297-13a3-e055-000000000001")
-important_data.loc[important_data.GUID=="2ae19629-2297-13a3-e055-000000000001", "Neighbours"].values[0].append(important_data[important_data.Name=="VALENCIA"].GUID.values[0])
-important_data.loc[important_data.Name=="GORUMNA", "Neighbours"].values[0].append("2ae19629-236d-13a3-e055-000000000001")
-important_data.loc[important_data.GUID=="2ae19629-236d-13a3-e055-000000000001", "Neighbours"].values[0].append(important_data[important_data.Name=="GORUMNA"].GUID.values[0])
-important_data.loc[important_data.Name=="INISHBOFIN", "Neighbours"].values[0].append("2ae19629-20f4-13a3-e055-000000000001")
-important_data.loc[important_data.GUID=="2ae19629-20f4-13a3-e055-000000000001", "Neighbours"].values[0].append(important_data[important_data.Name=="INISHBOFIN"].GUID.values[0])
-important_data.loc[important_data.Name=="INISHMORE", "Neighbours"].values[0].extend(["2ae19629-1fc0-13a3-e055-000000000001", "2ae19629-23a5-13a3-e055-000000000001"])
-important_data.loc[important_data.GUID=="2ae19629-1fc0-13a3-e055-000000000001", "Neighbours"].values[0].append(important_data[important_data.Name=="INISHMORE"].GUID.values[0])
-important_data.loc[important_data.GUID=="2ae19629-23a5-13a3-e055-000000000001", "Neighbours"].values[0].append(important_data[important_data.Name=="INISHMORE"].GUID.values[0])
+for (island_name, mainland_GUIDs) in [
+    ("DOOEGA", ["2ae19629-196e-13a3-e055-000000000001"]),
+    ("CLARE ISLAND", ["2ae19629-18e7-13a3-e055-000000000001"]),
+    ("BEAR", ["2ae19629-1f7c-13a3-e055-000000000001", "2ae19629-219c-13a3-e055-000000000001"]),
+    ("ARAN", ["2ae19629-20a2-13a3-e055-000000000001"]),
+    ("VALENCIA", ["2ae19629-2297-13a3-e055-000000000001"]),
+    ("GORUMNA", ["2ae19629-236d-13a3-e055-000000000001"]),
+    ("INISHBOFIN", ["2ae19629-20f4-13a3-e055-000000000001"]),
+    ("INISHMORE", ["2ae19629-1fc0-13a3-e055-000000000001", "2ae19629-23a5-13a3-e055-000000000001"])
+]:
+    important_data.loc[important_data.Name==island_name, "Neighbours"].values[0].extend(mainland_GUIDs)
+    island_GUID = important_data[important_data.Name==island_name].GUID.values[0]
+    for mainland_GUID in mainland_GUIDs:
+        important_data.loc[important_data.GUID==mainland_GUID, "Neighbours"].values[0].append(island_GUID)
 print("Neighbours data added.")
 
 # Getting "actual" county names
