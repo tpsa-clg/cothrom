@@ -107,13 +107,9 @@ print("CSO & Tailte Éireann data merged.")
 important_data["Area"], important_data["Perimeter"] = important_data.area/(1000.**2.), important_data.length/(1000.)
 print("Area and perimeter data added.")
 
-# Finding all neighbours
+# Finding all neighbours and manually connecting disconnected regions
 weights = Queen.from_dataframe(important_data, ids="GUID", use_index=False, silence_warnings=True)
 neighbour_dict = weights.neighbors
-important_data["Neighbours"] = important_data.GUID.map(neighbour_dict)
-del weights, neighbour_dict
-
-# Manually adding neighbours to neighbourless EDs
 for (island_name, mainland_GUIDs) in [
     ("DOOEGA", ["2ae19629-196e-13a3-e055-000000000001"]),
     ("CLARE ISLAND", ["2ae19629-18e7-13a3-e055-000000000001"]),
@@ -124,11 +120,17 @@ for (island_name, mainland_GUIDs) in [
     ("INISHBOFIN", ["2ae19629-20f4-13a3-e055-000000000001"]),
     ("INISHMORE", ["2ae19629-1fc0-13a3-e055-000000000001", "2ae19629-23a5-13a3-e055-000000000001"])
 ]:
-    important_data.loc[important_data.Name==island_name, "Neighbours"].values[0].extend(mainland_GUIDs)
     island_GUID = important_data[important_data.Name==island_name].GUID.values[0]
+    neighbour_dict[island_GUID] += mainland_GUIDs
     for mainland_GUID in mainland_GUIDs:
-        important_data.loc[important_data.GUID==mainland_GUID, "Neighbours"].values[0].append(island_GUID)
+        neighbour_dict[mainland_GUID].append(island_GUID)
+neighbour_dict = {GUID: sorted(neighbours) for GUID, neighbours in neighbour_dict.items()}
+important_data["Neighbours"] = important_data.GUID.map(neighbour_dict)
+del weights, neighbour_dict
 print("Neighbours data added.")
+
+# TODO get border lengths between neighbours, save as {GUID: length} dict for each ED
+# then maybe don't bother saving neighbours column and just extract neighbours from keys?
 
 # Getting "actual" county names
 important_data["County"] = important_data["Administrative Region"]
@@ -1312,7 +1314,6 @@ important_data.loc[(important_data["Administrative Region"].isin(["NORTH TIPPERA
 important_data.loc[(important_data["Administrative Region"]=="WEXFORD") & (important_data.Constituency!="WICKLOW-WEXFORD"), "Constituency"] = "WEXFORD"
 important_data.loc[(important_data["Administrative Region"]=="WICKLOW") & (important_data.Constituency!="WICKLOW-WEXFORD"), "Constituency"] = "WICKLOW"
 print("Complement constituency data added.")
-
 # Saving to .csv
-important_data.to_csv(os.path.join(data_dir, "ED_data.csv"), columns=["GUID", "Name", "County", "Administrative Region", "Constituency", "LEA", "Population", "Area", "Perimeter", "Neighbours"], index=False)
+important_data.to_csv(os.path.join(data_dir, "ED_data.csv"), columns=["GUID", "Name", "County", "Administrative Region", "Constituency", "LEA", "Population", "Area", "Perimeter", "Neighbours"], index=False, lineterminator="\n")
 print("Data saved to ED_data.csv.")
