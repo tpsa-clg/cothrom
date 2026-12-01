@@ -9,7 +9,7 @@
 project = 'cothrom'
 copyright = '2026, The Problem Solving Association CLG.'
 author = 'The Problem Solving Association CLG.'
-release = 'v0.1.0'
+release = 'v0.2.0'
 
 # -- General configuration ---------------------------------------------------
 # https://www.sphinx-doc.org/en/master/usage/configuration.html#general-configuration

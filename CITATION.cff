@@ -22,5 +22,5 @@ repository-code: 'https://github.com/tpsa-clg/cothrom'
 url: 'https://cothrom.readthedocs.io'
 license: MIT
 commit: a986fbe
-version: 0.1.0
-date-released: '2026-11-27'
+version: 0.2.0
+date-released: '2026-12-01'
